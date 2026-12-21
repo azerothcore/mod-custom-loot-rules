@@ -1,0 +1,52 @@
+[worldserver]
+
+########################################
+# mod-custom-loot-rules configuration
+########################################
+#
+#    CustomLootRules.NeedRule.Enable
+#        Description: Grey out the Need button on group loot rolls (Group Loot and Need
+#                     Before Greed) for items whose stats the player's class does not use,
+#                     such as a warrior rolling on an Intellect staff. Greed, Disenchant and
+#                     Pass stay available, and a Need vote sent anyway is rejected. Stats
+#                     from random suffixes ("of the Eagle") count. Needs the core hook
+#                     PlayerScript::OnPlayerCanRollNeed.
+#        Default:     0 (disabled)
+#                     1 (enabled)
+#
+
+CustomLootRules.NeedRule.Enable = 0
+
+#
+#    CustomLootRules.NeedRule.CasterStatBlockedClasses
+#    CustomLootRules.NeedRule.PhysicalStatBlockedClasses
+#        Description: Class masks that cannot Need on items with caster stats (Intellect,
+#                     Spirit, Spell Power, MP5) or physical stats (Strength, Agility, Attack
+#                     Power, Armor Penetration, Expertise). An item with any stat of a
+#                     blocked group is blocked. Class bits: 1 Warrior, 2 Paladin, 4 Hunter,
+#                     8 Rogue, 16 Priest, 32 Death Knight, 64 Shaman, 128 Mage, 256 Warlock,
+#                     1024 Druid. 0 turns that group's block off.
+#        Default:     41 (Warrior, Rogue, Death Knight) for caster stats
+#                     400 (Priest, Mage, Warlock) for physical stats
+#
+
+CustomLootRules.NeedRule.CasterStatBlockedClasses = 41
+CustomLootRules.NeedRule.PhysicalStatBlockedClasses = 400
+
+#
+#    CustomLootRules.NeedRule.Notify
+#        Description: Tell the player in chat which item they cannot Need on and why.
+#        Default:     1 (enabled)
+#                     0 (disabled)
+#
+
+CustomLootRules.NeedRule.Notify = 1
+
+#
+#    CustomLootRules.NeedRule.ExemptItems
+#        Description: Comma-separated item IDs that every class may Need on regardless of
+#                     their stats.
+#        Default:     ""
+#
+
+CustomLootRules.NeedRule.ExemptItems = ""
