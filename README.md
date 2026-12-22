@@ -14,8 +14,8 @@ from the item's stats.
 
 ### Need-roll rule
 
-When a Group Loot or Need Before Greed roll starts, each player's class is
-checked against the stats of the rolled item:
+When a Group Loot or Need Before Greed roll starts on a regular item (not quest
+loot), each player's class is checked against the stats of the rolled item:
 
 - If the class cannot use those stats, the Need button is greyed out for that
   player. Greed, Disenchant and Pass stay available.
@@ -44,19 +44,25 @@ Some details:
 - Both blocked-class lists are configurable, and single items can be exempted
   by ID.
 - Master Loot, Free for All and Round Robin are not affected.
+- Quest loot (items that only drop for players on a quest) is never checked.
+- In dungeon finder groups, the core already greys out Need on items the player
+  cannot use at all (wrong armor type, missing weapon skill). The module is not
+  asked for those players, so they get no chat message from it.
 
 ## Requirements
 
 The client decides whether the Need button is clickable from a flag the server
 sends when the roll starts. Upstream AzerothCore has no script hook at that
-point, so this module needs a small core change:
+point, so this module needs a small core change, proposed in
+[azerothcore/azerothcore-wotlk#29107](https://github.com/azerothcore/azerothcore-wotlk/pull/29107):
 
 - A `PlayerScript::OnPlayerCanRollNeed(Player const*, ItemTemplate const*, LootItem const&, WorldObject const*)`
   hook, called in `Group::GroupLoot` and `Group::NeedBeforeGreed` for each
-  player who can roll. Returning `false` calls `Roll::DisallowNeed` for that
-  player.
-- `Group::SendLootStartRoll` sending the roll-start packet per player, using
-  `Roll::CanPlayerNeed`, so the Need bit can differ between players.
+  player who can roll. It is not called for quest loot, nor for a player whose
+  Need the dungeon finder usability check (`Player::CanRollForItemInLFG`) has
+  already blocked. Returning `false` calls `Roll::DisallowNeed` for that player.
+- `Group::SendLootStartRoll` keeping its shared roll-start packet, and sending a
+  separate one with Need cleared only to a player whose Need was blocked.
 
 Without the hook the module does not compile.
 
